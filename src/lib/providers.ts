@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { getDb } from "./db";
-import { phoneSchema } from "./validation";
+import { emailSchema, phoneSchema } from "./validation";
 import { APIError } from "better-auth/api";
 
 function required(name: string) {
@@ -20,6 +20,8 @@ export async function claimSend(identifier: string) {
 }
 
 export async function sendEmailCode(email: string, otp: string) {
+  const validation = emailSchema.safeParse(email);
+  if (!validation.success) throw new APIError("BAD_REQUEST", { message: validation.error.issues[0].message });
   // Internal phone-only identities are not deliverable email addresses.
   if (email.endsWith("@phone.oneid.invalid")) throw new Error("Use phone sign-in for this account.");
   await claimSend(`email:${email}`);
